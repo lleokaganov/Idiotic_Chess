@@ -9,7 +9,13 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Build on the OLDEST supported Ubuntu so the runner binary links against an
+    # older GLib. GLib 2.80 (ubuntu-24.04 / ubuntu-latest) makes g_once_init_enter
+    # expand to the symbol g_once_init_enter_pointer, which is absent on GLib < 2.80
+    # — the build then fails to start on, e.g., Ubuntu 22.04 with
+    #   undefined symbol: g_once_init_enter_pointer
+    # 22.04 (GLib 2.72) builds run on 22.04 and every newer distro.
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
 
